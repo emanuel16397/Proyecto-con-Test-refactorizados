@@ -1,66 +1,73 @@
 package com.lab12;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import com.lab12.models.Course;
+
 import static org.junit.jupiter.api.Assertions.*;
 
-public class CourseTest {
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class CourseTest {
 
-    @Test
-    void testConstructorWithProfessor() {
-        Course c = new Course("Java", 40, "Ana Pérez");
+    private Course course;
 
-        assertEquals("Java", c.getTitle());
-        assertEquals(40, c.getDuration());
-        assertEquals("Ana Pérez", c.getProfessor());
+    @BeforeAll
+    void beforeAll() {
+        System.out.println(">>> Comienzan los tests de Course");
     }
 
-    @Test
-    void testConstructorWithoutProfessor() {
-        Course c = new Course("Python", 30);
-
-        assertEquals("Python", c.getTitle());
-        assertEquals(30, c.getDuration());
-        assertNull(c.getProfessor());
+    @AfterAll
+    void afterAll() {
+        System.out.println(">>> Finalizan los tests de Course");
     }
 
-    @Test
-    void testShowInformation() {
-        Course c = new Course("Java", 40, "Ana Pérez");
+    @BeforeEach
+    void setUp() {
+        course = new Course("Java Básico", 10, "Profesor A");
+        System.out.println("-- Preparando test...");
+    }
 
-        String expected = "Curso: Java - Duración: 40 horas - Profesor: Ana Pérez";
-        assertEquals(expected, c.showInformation());
+    @AfterEach
+    void tearDown() {
+        course = null;
+        System.out.println("-- Limpiando instancia...");
+    }
+
+    // ------------------------- TEST NO PARAMETRIZADO -------------------------
+
+    @Test
+    @DisplayName("El título del curso debe coincidir con el inicial")
+    void testTitle() {
+        assertEquals("Java Básico", course.getTitle());
+    }
+ // ---------------------------- VALUE SOURCE -------------------------------
+
+    @ParameterizedTest
+    @ValueSource(ints = {5, 10, 20})
+    @DisplayName("La duración debe actualizarse correctamente")
+    void testSetDuration(int duration) {
+        course.setDuration(duration);
+        assertEquals(duration, course.getDuration());
+    }
+
+    // ----------------------------- CSV SOURCE --------------------------------
+
+    @ParameterizedTest
+    @CsvSource({
+            "Python, 12",
+            "Testing, 8",
+            "DevOps, 20"
+    })
+    @DisplayName("Título y duración deben actualizarse juntos")
+    void testTitleAndDuration(String title, int duration) {
+        course.setTitle(title);
+        course.setDuration(duration);
+
+        assertEquals(title, course.getTitle());
+        assertEquals(duration, course.getDuration());
     }
 }
-
-class Course {
-    private String title;
-    private int duration;
-    private String professor;
-
-    public Course(String title, int duration, String professor) {
-        this.title = title;
-        this.duration = duration;
-        this.professor = professor;
-    }
-
-    public Course(String title, int duration) {
-        this(title, duration, null);
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public int getDuration() {
-        return duration;
-    }
-
-    public String getProfessor() {
-        return professor;
-    }
-
-    public String showInformation() {
-        String prof = (professor != null) ? professor : "N/A";
-        return "Curso: " + title + " - Duración: " + duration + " horas - Profesor: " + prof;
-    }
-}
+    

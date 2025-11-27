@@ -1,26 +1,55 @@
 package com.lab12;
 
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
 import com.lab12.models.OnlineCourse;
-public class OnlineCourseTest {
 
-    @Test
-    void testPlatformAssignedCorrectly() {
-        OnlineCourse oc = new OnlineCourse("Testing", 20, "Zoom");
+import static org.junit.jupiter.api.Assertions.*;
 
-        assertEquals("Zoom", oc.getPlatform());
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class OnlineCourseTest {
+
+    private OnlineCourse onlineCourse;
+
+    @BeforeAll
+    void beforeAll() {
+        System.out.println(">>> Comienzan los tests de OnlineCourse");
     }
 
+    @AfterAll
+    void afterAll() {
+        System.out.println(">>> Finalizan los tests de OnlineCourse");
+    }
+
+    @BeforeEach
+    void setUp() {
+        onlineCourse = new OnlineCourse("Testing Online", 8, "Profesor B", "Udemy");
+        System.out.println("-- Preparando test...");
+    }
+
+    @AfterEach
+    void tearDown() {
+        onlineCourse = null;
+        System.out.println("-- Limpiando instancia...");
+    }
+
+    // ------------------------- TEST NO PARAMETRIZADO -------------------------
+
     @Test
-    void testShowInformationIncludesPlatform() {
-        OnlineCourse oc = new OnlineCourse("Testing", 20, "Juan Gómez", "Google Meet");
+    @DisplayName("Validar plataforma inicial")
+    void testInitialPlatform() {
+        assertEquals("Udemy", onlineCourse.getPlatform());
+    }
 
-        String info = oc.showInformation();
+    // ------------------------- TEST PARAMETRIZADO -----------------------------
 
-        assertTrue(info.contains("Google Meet"));
-        assertTrue(info.contains("Testing"));
-        assertTrue(info.contains("Juan Gómez"));
+    @ParameterizedTest
+    @ValueSource(strings = {"Udemy", "Platzi", "Coursera", "YouTube"})
+    @DisplayName("Validar cambio de plataforma")
+    void testSetPlatform(String platform) {
+        onlineCourse.setPlatform(platform);
+        assertEquals(platform, onlineCourse.getPlatform());
     }
 }
-
